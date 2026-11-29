@@ -80,7 +80,7 @@ To prevent AI drift, every major decision—from architectural choices and UX sp
 ### 2. Strict Documentation Boundaries
 We enforce a hard boundary between local agent state and shared project truth:
 - **`docs/` (Git-Tracked)**: The source of truth. Contains the high-level Project PRD (`docs/prd/project_prd.md`), Project LLD (`docs/lld/project_lld.md` and modular components), active/implemented Feature Specifications (`docs/features/`), and API contracts.
-- **`agent_docs/` (Git-Ignored)**: Local coordination state. Contains `sprint-plan.md`, `stories/`, and `research_logs/`.
+- **`task.md`, `.agent/`, `.claude/` (Git-Ignored)**: Local coordination state (`task.md` checklists, `.agent/config.yaml` skill filters, and synced agent definitions).
 
 ### 3. Pixel-Perfect Design (Figma Dev Mode)
 Our UX and Dev agents are configured to use the **Figma Dev Mode MCP Server**. When provided with a Figma link, they extract precise design tokens, layout variables, and typography directly from the source, ensuring 100% visual fidelity without "AI guessing."
@@ -93,6 +93,9 @@ Default Antigravity environments load dozens of unused domain skills (science/me
 
 ### 6. Scope Governance & Change Quarantine 🛡️
 Agents strictly lock in-scope touchpoint files before implementation begins. Discovered out-of-scope debt or tangential improvements are **quarantined** into backlog tracking issues rather than applied in-flight, preventing diff bloat and hidden regressions.
+
+### 7. Pre-Code Minimalism & Anti-AI-Prose ✍️
+Before writing code, agents step through the 7-step **Pre-Code Decision Ladder** (`Skip -> Reuse -> Stdlib -> Native -> Existing Dep -> 1-Liner -> Minimal Code`) enforced by `[BLOAT]` diff checks. Documentation and PR summaries apply the on-demand `humanizer` filter to strip filler and LLM buzzwords.
 
 
 
@@ -188,10 +191,13 @@ The setup script copies your chosen stack's `.agent/` directory **plus** the por
 ./setup.sh laravel ./my-new-app
 ```
 
-### Flags:
+### Flags & Validation:
 - `-s, --sync-all`: Automatically find and update all directories with an `.agent` folder.
+- `-c, --check-tools`: Verify versions of global AI tools (Playwright, Context7, Strix, 9Router).
+- `-u, --update-tools`: Upgrade global AI tools and browser binaries to latest releases.
 - `-d, --dry-run`: Show what would happen without touching the filesystem.
 - `-p, --prune`: Detect orphaned agent skills that are no longer in the master `bmad-team` folder.
+- `python3 -B bmad-team/scripts/validate-bmad-assets.py`: Validate YAML frontmatter, line budgets, `CONFIG.yaml`, and path-leak rules.
 
 The result is a project with **stack rules + BMAD skills + BMAD workflows** — everything merged into a single `.agent/` directory.
 
@@ -218,14 +224,26 @@ Edit the rules and skills to match your project's specific needs:
 
 ```
 my-antigravity-pilot/
-├── .agent/                    # Root repo meta-rules
-├── bmad-team/                 # Portable BMAD agent team
-│   ├── rules/                 # Team structure rule
-│   ├── skills/                # 8 agent skills (bmad-*)
-│   └── workflows/             # BMAD lifecycle orchestrator
-├── fastapi-nextjs/.agent/     # FastAPI + Next.js stack
-├── laravel/.agent/            # Laravel stack
-└── setup.sh                   # Stack selector + merger
+├── AGENTS.md / CLAUDE.md      # Thin 3-layer agent entry-point indexes
+├── .agent/                    # Local synced agent config (gitignored)
+├── bmad-team/                 # Portable BMAD agent team (canonical source)
+│   ├── rules/                 # Conditional & always-on rules
+│   ├── skills/                # Persona, design, security, and humanizer skills
+│   ├── workflows/             # Lifecycle workflows (/0-planning .. /6-pr, /handoff)
+│   ├── subagents/             # Role-scoped subagent definitions
+│   ├── templates/             # CONFIG.yaml, FEATURE_SPEC, PRD, LLD, PR templates
+│   └── scripts/               # AST map generator & zero-dep asset validator
+├── docs/                      # Tracked specs (features/, issues/, tooling guides)
+├── tests/                     # Unit & integration tests for BMAD scripts
+├── business-landing/          # Zero-build HTML5 + Tailwind + Alpine.js stack
+├── fastapi-ai-stack/          # FastAPI AI stack
+├── fastapi-nextjs/            # FastAPI + Next.js stack
+├── fastapi-react/             # FastAPI + React stack
+├── laravel/                   # Laravel + Inertia + Filament stack
+├── python-streamlit/          # Python + Streamlit stack
+├── retro-game/                # Zero-dependency retro minigame stack
+├── strapi-nextjs/             # Strapi + Next.js stack
+└── setup.sh                   # Stack selector, BMAD merger, & global tool sync
 ```
 
 ## Stack Contents
@@ -328,6 +346,10 @@ These configurations are adapted from:
 | [Vercel Skills](https://github.com/vercel-labs/next-skills) | Next.js 15 & React best practices |
 | [obra/superpowers](https://github.com/obra/superpowers) | Systematic debugging methodology |
 | [laravelapp-skeleton](https://github.com/wayangalihpratama/laravelapp-skeleton) | Laravel architecture, Docker setup, Filament, Inertia patterns |
+| [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 7-step Pre-Code Decision Ladder & `[BLOAT]` complexity review |
+| [blader/humanizer](https://github.com/blader/humanizer) | Anti-AI-prose filter based on Wikipedia's Signs of AI Writing |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | Domain Glossary planning alignment & `/handoff` session compaction |
+| [zuhdil/omarchy-overlay](https://github.com/zuhdil/omarchy-overlay) | Thin 3-layer `AGENTS.md` pointer index convention |
 
 ## Contributing
 
